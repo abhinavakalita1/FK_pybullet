@@ -1,0 +1,4 @@
+/home/abhinava/FK_pybullet/build/CMakeFiles/_cspace_bindings.dir
+/home/abhinava/FK_pybullet/build/CMakeFiles/manifold_demo.dir
+/home/abhinava/FK_pybullet/build/CMakeFiles/edit_cache.dir
+/home/abhinava/FK_pybullet/build/CMakeFiles/rebuild_cache.dir

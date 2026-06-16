@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/manifold_demo.dir/main_demo.cpp.o CMakeFiles/manifold_demo.dir/bindings.cpp.o -o manifold_demo  /usr/lib/x86_64-linux-gnu/libpython3.10.so /usr/lib/x86_64-linux-gnu/libpython3.10.so 

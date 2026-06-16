@@ -1,0 +1,1 @@
+/usr/bin/c++ -fPIC -flto=auto -shared  -o _cspace_bindings.cpython-310-x86_64-linux-gnu.so CMakeFiles/_cspace_bindings.dir/bindings.cpp.o  /usr/lib/x86_64-linux-gnu/libpython3.10.so /usr/lib/x86_64-linux-gnu/libpython3.10.so 
