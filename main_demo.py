@@ -96,39 +96,45 @@ def main():
     # ── 7. Cleanup ────────────────────────────────────────────────────────────
     cspace.shutdown()
 
-
-def find_seed(ndof: int, step: float = 0.05, max_steps: int = 200) -> list:
+def find_seed(ndof: int) -> list:
     """
-    Walk along joint-0 from 0 until the SDF changes sign,
-    then bisect to land near the boundary.
-    Falls back to [0.1]*ndof if nothing is found.
+    Random-restart search: sample C-space uniformly, find two configs
+    with opposite SDF signs, then bisect to land on the boundary.
     """
-    q = [0.0] * ndof
-    prev_sign = None
-    prev_q    = list(q)
+    import random
+    random.seed(42)
+    
+    free_q = None
+    coll_q = None
 
-    for _ in range(max_steps):
+    # Phase 1: find one free and one colliding config
+    for _ in range(500):
+        q = [random.uniform(-np.pi, np.pi) for _ in range(ndof)]
         d = cspace.sdf(q)
-        sign = (d >= 0)
-        if prev_sign is not None and sign != prev_sign:
-            # Bisect between prev_q and q
-            lo, hi = list(prev_q), list(q)
-            for _ in range(30):
-                mid = [(a + b) / 2 for a, b in zip(lo, hi)]
-                dm  = cspace.sdf(mid)
-                if (dm >= 0) == prev_sign:
-                    lo = mid
-                else:
-                    hi = mid
-            return [(a + b) / 2 for a, b in zip(lo, hi)]
-        prev_sign = sign
-        prev_q    = list(q)
-        q[0]     += step
-        if q[0] > np.pi:
-            q[0] = -np.pi
+        if d > 0.05 and free_q is None:
+            free_q = q
+        if d < -0.05 and coll_q is None:
+            coll_q = q
+        if free_q and coll_q:
+            break
 
-    print("[find_seed] No sign change found along joint-0 — using default seed")
-    return [0.1] * ndof
+    if free_q is None or coll_q is None:
+        print(f"[find_seed] Only found: free={free_q is not None}, coll={coll_q is not None}")
+        print("[find_seed] Falling back to [0.1]*ndof — tracing will likely fail")
+        return [0.1] * ndof
+
+    # Phase 2: bisect between free and colliding
+    lo, hi = free_q, coll_q   # lo=free, hi=colliding
+    for _ in range(40):
+        mid = [(a + b) / 2 for a, b in zip(lo, hi)]
+        if cspace.sdf(mid) > 0:
+            lo = mid
+        else:
+            hi = mid
+
+    seed = [(a + b) / 2 for a, b in zip(lo, hi)]
+    print(f"[find_seed] SDF at seed = {cspace.sdf(seed):.6f}")
+    return seed
 
 
 if __name__ == "__main__":
